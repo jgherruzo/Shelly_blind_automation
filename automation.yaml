@@ -1,0 +1,110 @@
+- id: '1780248110209'
+  alias: Activa_lluvia
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.meteoclimatic_weather_for_aljaraque_corrales_huelva_YOUR_METEOCLIMATIC_STATION_ID_aljaraque_corrales_huelva_daily_precipitation
+    attribute: attribution
+    above: 1
+  conditions: []
+  actions:
+  - action: input_boolean.turn_on
+    metadata: {}
+    target:
+      entity_id: input_boolean.riesgo_meteo_alto
+    data: {}
+  mode: single
+- id: '1780248165264'
+  alias: Activa_viento
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.meteoclimatic_weather_for_aljaraque_corrales_huelva_YOUR_METEOCLIMATIC_STATION_ID_aljaraque_corrales_huelva_wind_speed
+    attribute: attribution
+    above: 25
+  conditions: []
+  actions:
+  - action: input_boolean.turn_on
+    metadata: {}
+    target:
+      entity_id: input_boolean.riesgo_meteo_alto
+    data: {}
+  mode: single
+- id: '1780248298983'
+  alias: Apagar_meteo
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.meteoclimatic_weather_for_aljaraque_corrales_huelva_YOUR_METEOCLIMATIC_STATION_ID_aljaraque_corrales_huelva_daily_precipitation
+    attribute: attribution
+    below: 1
+  - trigger: numeric_state
+    entity_id:
+    - sensor.meteoclimatic_weather_for_aljaraque_corrales_huelva_YOUR_METEOCLIMATIC_STATION_ID_aljaraque_corrales_huelva_wind_speed
+    attribute: attribution
+    below: 25
+  conditions: []
+  actions:
+  - action: input_boolean.turn_off
+    metadata: {}
+    target:
+      entity_id: input_boolean.riesgo_meteo_alto
+    data: {}
+  mode: single
+- id: '1780248515312'
+  alias: Cerrar_persianas
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_boolean.riesgo_meteo_alto
+    from:
+    - 'off'
+    to:
+    - 'on'
+  conditions: []
+  actions:
+  - action: cover.close_cover
+    metadata: {}
+    target:
+      entity_id:
+      - cover.shellyswitch25_XXXXXXXXXXXX
+      - cover.shellyswitch25_YYYYYYYYYYYY
+    data: {}
+  mode: single
+- id: '1780248559642'
+  alias: Persianas_riesgo
+  description: ''
+  triggers:
+  - trigger: time
+    at: 08:30:00
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+    - sun
+  conditions:
+  - condition: state
+    entity_id: input_boolean.riesgo_meteo
+    state:
+    - 'on'
+  - condition: numeric_state
+    entity_id: cover.shellyswitch25_XXXXXXXXXXXX
+    attribute: current_position
+    above: 20
+  actions:
+  - action: cover.set_cover_position
+    metadata: {}
+    target:
+      entity_id:
+      - cover.shellyswitch25_XXXXXXXXXXXX
+      - cover.shellyswitch25_YYYYYYYYYYYY
+    data:
+      position: 20
+  mode: single

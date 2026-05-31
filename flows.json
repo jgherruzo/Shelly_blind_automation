@@ -1,0 +1,1269 @@
+[
+    {
+        "id": "b311eed884235ddf",
+        "type": "tab",
+        "label": "Weather",
+        "disabled": false,
+        "info": "Weather alarms",
+        "env": []
+    },
+    {
+        "id": "7c9fa01a48c01b07",
+        "type": "openweathermap",
+        "z": "b311eed884235ddf",
+        "name": "Aljaraque",
+        "wtype": "forecast",
+        "lon": "",
+        "lat": "",
+        "city": "Aljaraque",
+        "country": "ES",
+        "language": "es",
+        "x": 160,
+        "y": 360,
+        "wires": [
+            [
+                "8bcf9e9712768782"
+            ]
+        ]
+    },
+    {
+        "id": "b227ca5ac943aff1",
+        "type": "inject",
+        "z": "b311eed884235ddf",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "30 20 * * *",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 110,
+        "y": 520,
+        "wires": [
+            [
+                "7c9fa01a48c01b07",
+                "e9f80070e3c0ecbe",
+                "dc2a6c2f82f78128",
+                "1b41c23b2d45674a",
+                "10c4ba900bc0cd0c",
+                "bbe3a6fa400b06d2"
+            ]
+        ]
+    },
+    {
+        "id": "8bcf9e9712768782",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Filter 20h forecast",
+        "func": "// Preparamos las fechas. Como el API nos da 5 días y solo \n//queremos ver el siguiente, tenemos que construir las fechas\n// para limitar el array\nvar dt_Current = new Date();\nvar int_GTM= 2;\n\nvar int_year = dt_Current.getFullYear();\nvar int_month=dt_Current.getMonth()+1;\nvar int_day=dt_Current.getDate();\n\nvar int_Start=21;\nvar int_End=17;\n\nvar str_Start = (int_Start - int_GTM).toString();\nvar str_End = (int_End - int_GTM).toString();\n\nvar str_day=\"0\";\nvar str_month=\"0\";\n\nif (int_day <10) {\n    str_day = \"0\" + int_day.toString();\n} else {\n    str_day = int_day.toString();\n}\n\nif (int_month < 10) {\n    str_month = \"0\" + int_month.toString();\n} else {\n    str_month = int_month.toString();\n}\n\nvar str_Start = str_month.toString() + \"/\" + str_day.toString() + \"/\" + int_year.toString() + \" \" + str_Start +\":00:00\"\n\nif (int_day+1 < 10) {\n    var str_Eday = \"0\" + (int_day+1).toString();\n} else {\n    var str_Eday = (int_day + 1).toString();\n}\n\nvar str_End = str_month.toString() + \"/\" + str_Eday.toString() + \"/\" + int_year.toString() + \" \" + str_End + \":00:00\"\n\nvar dt_Start = new Date(str_Start)\nvar dt_End = new Date(str_End)\n\n//Ya tenemos las fechas\n//Ahora buscamos un bucle\n\nvar arr_Raw=msg.payload;\nvar arr_Result=[];\nvar int_temp=0;\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    var dt_Temp = new Date(arr_Raw[i].dt_txt);\n    if (dt_Start <= dt_Temp && dt_Temp <= dt_End){\n        int_temp = 1;\n        arr_Result.push(arr_Raw[i]);\n        \n    }\n}\nmsg.payload = arr_Result;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 440,
+        "wires": [
+            [
+                "4e8fded89fbe9ca5",
+                "1df358c7041144ca",
+                "6aae38a4b2c973be",
+                "6d71e373d9909284",
+                "2595a80afe696f1e",
+                "020fb3ccac08b59c",
+                "d21ab712443d88ed"
+            ]
+        ]
+    },
+    {
+        "id": "4e8fded89fbe9ca5",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check rain",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Rain=false;\nvar str_temp=\"Hola\";\nvar str_Result = \"Hola\";\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    str_temp=arr_Raw[i].weather[0].main;\n    if (str_temp ===\"Rain\"){\n        bol_Rain=true;\n    }\n}\n\nmsg.payload = bol_Rain;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 630,
+        "y": 220,
+        "wires": [
+            [
+                "05e8fd1a378441b3"
+            ]
+        ]
+    },
+    {
+        "id": "5bb122d4ef9ae70a",
+        "type": "catch",
+        "z": "b311eed884235ddf",
+        "name": "Weather error",
+        "scope": null,
+        "uncaught": false,
+        "x": 610,
+        "y": 40,
+        "wires": [
+            [
+                "a4c7a08bb901476c"
+            ]
+        ]
+    },
+    {
+        "id": "a4c7a08bb901476c",
+        "type": "debug",
+        "z": "b311eed884235ddf",
+        "name": "Weather error msg",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 810,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "05e8fd1a378441b3",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Will rain?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 780,
+        "y": 220,
+        "wires": [
+            [
+                "96a25c1a29030ed6"
+            ]
+        ]
+    },
+    {
+        "id": "96a25c1a29030ed6",
+        "type": "change",
+        "z": "b311eed884235ddf",
+        "name": "Will rain msg",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Riesgo de lluvia antes de volver a casa",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 970,
+        "y": 220,
+        "wires": [
+            [
+                "ac84eee6a1a784af",
+                "ca65a8ab66919b92"
+            ]
+        ]
+    },
+    {
+        "id": "1df358c7041144ca",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check Drizzle",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Alarm=false;\nvar str_temp=\"Hola\";\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    str_temp=arr_Raw[i].weather[0].main;\n    if (str_temp ===\"Drizzle\"){\n        bol_Alarm=true;\n    }\n}\n\nmsg.payload = bol_Alarm;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 620,
+        "y": 300,
+        "wires": [
+            [
+                "de8f12eb59160a43"
+            ]
+        ]
+    },
+    {
+        "id": "de8f12eb59160a43",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Will Drizzle?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 790,
+        "y": 300,
+        "wires": [
+            [
+                "7f765eae1e0a680b"
+            ]
+        ]
+    },
+    {
+        "id": "7f765eae1e0a680b",
+        "type": "change",
+        "z": "b311eed884235ddf",
+        "name": "Will Drizzlemsg",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Riesgo de llovizna antes de volver a casa",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 980,
+        "y": 300,
+        "wires": [
+            [
+                "ac84eee6a1a784af",
+                "9cfdb487cb7f645a"
+            ]
+        ]
+    },
+    {
+        "id": "6aae38a4b2c973be",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check Snow",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Alarm=false;\nvar str_temp=\"Hola\";\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    str_temp=arr_Raw[i].weather[0].main;\n    if (str_temp ===\"Snow\"){\n        bol_Alarm=true;\n    }\n}\n\nmsg.payload = bol_Alarm;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 630,
+        "y": 360,
+        "wires": [
+            [
+                "95fdcb9a75ffafab"
+            ]
+        ]
+    },
+    {
+        "id": "95fdcb9a75ffafab",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Will Snow?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 790,
+        "y": 360,
+        "wires": [
+            [
+                "dfedf7c0b644118e"
+            ]
+        ]
+    },
+    {
+        "id": "dfedf7c0b644118e",
+        "type": "change",
+        "z": "b311eed884235ddf",
+        "name": "Will Snow msg",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Riesgo de nieve antes de volver a casa",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 980,
+        "y": 360,
+        "wires": [
+            [
+                "ac84eee6a1a784af",
+                "182ba4e20b3e0dee"
+            ]
+        ]
+    },
+    {
+        "id": "6d71e373d9909284",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check Thunderstorm",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Alarm=false;\nvar str_temp=\"Hola\";\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    str_temp=arr_Raw[i].weather[0].main;\n    if (str_temp ===\"Thunderstorm\"){\n        bol_Alarm=true;\n    }\n}\n\nmsg.payload = bol_Alarm;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 440,
+        "wires": [
+            [
+                "6e73844d4e990e55"
+            ]
+        ]
+    },
+    {
+        "id": "6e73844d4e990e55",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Will Thunderstorm?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 810,
+        "y": 440,
+        "wires": [
+            [
+                "e7c4647ed10a1553"
+            ]
+        ]
+    },
+    {
+        "id": "e7c4647ed10a1553",
+        "type": "change",
+        "z": "b311eed884235ddf",
+        "name": "Will Thunderstorm msg",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Riesgo de tormenta antes de volver a casa",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1030,
+        "y": 440,
+        "wires": [
+            [
+                "ac84eee6a1a784af",
+                "481f6338a17c4313"
+            ]
+        ]
+    },
+    {
+        "id": "2595a80afe696f1e",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Alarm=false;\nvar str_temp=\"Hola\";\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    str_temp=arr_Raw[i].weather[0].main;\n    if (str_temp ===\"Fog\"){\n        bol_Alarm=true;\n    }\n}\n\nmsg.payload = bol_Alarm;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 630,
+        "y": 620,
+        "wires": [
+            [
+                "4c708f27b3a02f7b"
+            ]
+        ]
+    },
+    {
+        "id": "4c708f27b3a02f7b",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 790,
+        "y": 620,
+        "wires": [
+            [
+                "aa75f9c4bebbd149"
+            ]
+        ]
+    },
+    {
+        "id": "aa75f9c4bebbd149",
+        "type": "change",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog msg",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Riesgo de niebla en el camino",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1320,
+        "y": 820,
+        "wires": [
+            [
+                "5148c00862538406",
+                "ac84eee6a1a784af"
+            ]
+        ]
+    },
+    {
+        "id": "5148c00862538406",
+        "type": "debug",
+        "z": "b311eed884235ddf",
+        "name": "check Fog",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1610,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "020fb3ccac08b59c",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check Wind",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Alarm=false;\nvar int_temp=0;\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    int_temp=arr_Raw[i].wind.speed;\n    if (int_temp >20){\n        bol_Alarm=true;\n    }\n}\n\nmsg.payload = bol_Alarm;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 630,
+        "y": 500,
+        "wires": [
+            [
+                "e2d44eee9138bdc1"
+            ]
+        ]
+    },
+    {
+        "id": "e2d44eee9138bdc1",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Check Wind?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 790,
+        "y": 500,
+        "wires": [
+            [
+                "d4736b0e6e444a06"
+            ]
+        ]
+    },
+    {
+        "id": "d4736b0e6e444a06",
+        "type": "change",
+        "z": "b311eed884235ddf",
+        "name": "Check Wind msg",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Cierra el toldo",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 990,
+        "y": 500,
+        "wires": [
+            [
+                "ac84eee6a1a784af",
+                "3a4239dfdd6f8a4d"
+            ]
+        ]
+    },
+    {
+        "id": "e9f80070e3c0ecbe",
+        "type": "openweathermap",
+        "z": "b311eed884235ddf",
+        "name": "San Juan del Puerto",
+        "wtype": "forecast",
+        "lon": "",
+        "lat": "",
+        "city": "San Juan del Puerto",
+        "country": "ES",
+        "language": "es",
+        "x": 380,
+        "y": 720,
+        "wires": [
+            [
+                "42188e7cdeb5810d"
+            ]
+        ]
+    },
+    {
+        "id": "42188e7cdeb5810d",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Filter 20h forecast",
+        "func": "// Preparamos las fechas. Como el API nos da 5 días y solo \n//queremos ver el siguiente, tenemos que construir las fechas\n// para limitar el array\nvar dt_Current = new Date();\nvar int_GTM= 2;\n\nvar int_year = dt_Current.getFullYear();\nvar int_month=dt_Current.getMonth()+1;\nvar int_day=dt_Current.getDate();\n\nvar int_Start=21;\nvar int_End=17;\n\nvar str_Start = (int_Start - int_GTM).toString();\nvar str_End = (int_End - int_GTM).toString();\n\nvar str_day=\"0\";\nvar str_month=\"0\";\n\nif (int_day <10) {\n    str_day = \"0\" + int_day.toString();\n} else {\n    str_day = int_day.toString();\n}\n\nif (int_month < 10) {\n    str_month = \"0\" + int_month.toString();\n} else {\n    str_month = int_month.toString();\n}\n\nvar str_Start = str_month.toString() + \"/\" + str_day.toString() + \"/\" + int_year.toString() + \" \" + str_Start +\":00:00\"\n\nif (int_day+1 < 10) {\n    var str_Eday = \"0\" + (int_day+1).toString();\n} else {\n    var str_Eday = (int_day + 1).toString();\n}\n\nvar str_End = str_month.toString() + \"/\" + str_Eday.toString() + \"/\" + int_year.toString() + \" \" + str_End + \":00:00\"\n\nvar dt_Start = new Date(str_Start)\nvar dt_End = new Date(str_End)\n\n//Ya tenemos las fechas\n//Ahora buscamos un bucle\n\nvar arr_Raw=msg.payload;\nvar arr_Result=[];\nvar int_temp=0;\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    var dt_Temp = new Date(arr_Raw[i].dt_txt);\n    if (dt_Start <= dt_Temp && dt_Temp <= dt_End){\n        int_temp = 1;\n        arr_Result.push(arr_Raw[i]);\n        \n    }\n}\nmsg.payload = arr_Result;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 720,
+        "wires": [
+            [
+                "5d0623ddeb3e7571"
+            ]
+        ]
+    },
+    {
+        "id": "5d0623ddeb3e7571",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Alarm=false;\nvar str_temp=\"Hola\";\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    str_temp=arr_Raw[i].weather[0].main;\n    if (str_temp ===\"Fog\"){\n        bol_Alarm=true;\n    }\n}\n\nmsg.payload = bol_Alarm;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 770,
+        "y": 720,
+        "wires": [
+            [
+                "319efd0a5df5cfd7"
+            ]
+        ]
+    },
+    {
+        "id": "319efd0a5df5cfd7",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 930,
+        "y": 720,
+        "wires": [
+            [
+                "aa75f9c4bebbd149"
+            ]
+        ]
+    },
+    {
+        "id": "dc2a6c2f82f78128",
+        "type": "openweathermap",
+        "z": "b311eed884235ddf",
+        "name": "Niebla",
+        "wtype": "forecast",
+        "lon": "",
+        "lat": "",
+        "city": "Niebla",
+        "country": "ES",
+        "language": "es",
+        "x": 330,
+        "y": 780,
+        "wires": [
+            [
+                "74ce17d70bfe2fde"
+            ]
+        ]
+    },
+    {
+        "id": "74ce17d70bfe2fde",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Filter 20h forecast",
+        "func": "// Preparamos las fechas. Como el API nos da 5 días y solo \n//queremos ver el siguiente, tenemos que construir las fechas\n// para limitar el array\nvar dt_Current = new Date();\nvar int_GTM= 2;\n\nvar int_year = dt_Current.getFullYear();\nvar int_month=dt_Current.getMonth()+1;\nvar int_day=dt_Current.getDate();\n\nvar int_Start=21;\nvar int_End=17;\n\nvar str_Start = (int_Start - int_GTM).toString();\nvar str_End = (int_End - int_GTM).toString();\n\nvar str_day=\"0\";\nvar str_month=\"0\";\n\nif (int_day <10) {\n    str_day = \"0\" + int_day.toString();\n} else {\n    str_day = int_day.toString();\n}\n\nif (int_month < 10) {\n    str_month = \"0\" + int_month.toString();\n} else {\n    str_month = int_month.toString();\n}\n\nvar str_Start = str_month.toString() + \"/\" + str_day.toString() + \"/\" + int_year.toString() + \" \" + str_Start +\":00:00\"\n\nif (int_day+1 < 10) {\n    var str_Eday = \"0\" + (int_day+1).toString();\n} else {\n    var str_Eday = (int_day + 1).toString();\n}\n\nvar str_End = str_month.toString() + \"/\" + str_Eday.toString() + \"/\" + int_year.toString() + \" \" + str_End + \":00:00\"\n\nvar dt_Start = new Date(str_Start)\nvar dt_End = new Date(str_End)\n\n//Ya tenemos las fechas\n//Ahora buscamos un bucle\n\nvar arr_Raw=msg.payload;\nvar arr_Result=[];\nvar int_temp=0;\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    var dt_Temp = new Date(arr_Raw[i].dt_txt);\n    if (dt_Start <= dt_Temp && dt_Temp <= dt_End){\n        int_temp = 1;\n        arr_Result.push(arr_Raw[i]);\n        \n    }\n}\nmsg.payload = arr_Result;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 780,
+        "wires": [
+            [
+                "07e5eee56348665c"
+            ]
+        ]
+    },
+    {
+        "id": "07e5eee56348665c",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Alarm=false;\nvar str_temp=\"Hola\";\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    str_temp=arr_Raw[i].weather[0].main;\n    if (str_temp ===\"Fog\"){\n        bol_Alarm=true;\n    }\n}\n\nmsg.payload = bol_Alarm;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 770,
+        "y": 780,
+        "wires": [
+            [
+                "ac610eb352e3d0a6"
+            ]
+        ]
+    },
+    {
+        "id": "ac610eb352e3d0a6",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 930,
+        "y": 780,
+        "wires": [
+            [
+                "aa75f9c4bebbd149"
+            ]
+        ]
+    },
+    {
+        "id": "1b41c23b2d45674a",
+        "type": "openweathermap",
+        "z": "b311eed884235ddf",
+        "name": "Bollullos",
+        "wtype": "forecast",
+        "lon": "",
+        "lat": "",
+        "city": "Bollullos par del Condado",
+        "country": "ES",
+        "language": "es",
+        "x": 340,
+        "y": 840,
+        "wires": [
+            [
+                "d079f0dca7ac5663"
+            ]
+        ]
+    },
+    {
+        "id": "d079f0dca7ac5663",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Filter 20h forecast",
+        "func": "// Preparamos las fechas. Como el API nos da 5 días y solo \n//queremos ver el siguiente, tenemos que construir las fechas\n// para limitar el array\nvar dt_Current = new Date();\nvar int_GTM= 2;\n\nvar int_year = dt_Current.getFullYear();\nvar int_month=dt_Current.getMonth()+1;\nvar int_day=dt_Current.getDate();\n\nvar int_Start=21;\nvar int_End=17;\n\nvar str_Start = (int_Start - int_GTM).toString();\nvar str_End = (int_End - int_GTM).toString();\n\nvar str_day=\"0\";\nvar str_month=\"0\";\n\nif (int_day <10) {\n    str_day = \"0\" + int_day.toString();\n} else {\n    str_day = int_day.toString();\n}\n\nif (int_month < 10) {\n    str_month = \"0\" + int_month.toString();\n} else {\n    str_month = int_month.toString();\n}\n\nvar str_Start = str_month.toString() + \"/\" + str_day.toString() + \"/\" + int_year.toString() + \" \" + str_Start +\":00:00\"\n\nif (int_day+1 < 10) {\n    var str_Eday = \"0\" + (int_day+1).toString();\n} else {\n    var str_Eday = (int_day + 1).toString();\n}\n\nvar str_End = str_month.toString() + \"/\" + str_Eday.toString() + \"/\" + int_year.toString() + \" \" + str_End + \":00:00\"\n\nvar dt_Start = new Date(str_Start)\nvar dt_End = new Date(str_End)\n\n//Ya tenemos las fechas\n//Ahora buscamos un bucle\n\nvar arr_Raw=msg.payload;\nvar arr_Result=[];\nvar int_temp=0;\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    var dt_Temp = new Date(arr_Raw[i].dt_txt);\n    if (dt_Start <= dt_Temp && dt_Temp <= dt_End){\n        int_temp = 1;\n        arr_Result.push(arr_Raw[i]);\n        \n    }\n}\nmsg.payload = arr_Result;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 840,
+        "wires": [
+            [
+                "8018c4b78cc7620d"
+            ]
+        ]
+    },
+    {
+        "id": "8018c4b78cc7620d",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Alarm=false;\nvar str_temp=\"Hola\";\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    str_temp=arr_Raw[i].weather[0].main;\n    if (str_temp ===\"Fog\"){\n        bol_Alarm=true;\n    }\n}\n\nmsg.payload = bol_Alarm;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 770,
+        "y": 840,
+        "wires": [
+            [
+                "837c9ce218cacfeb"
+            ]
+        ]
+    },
+    {
+        "id": "837c9ce218cacfeb",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 930,
+        "y": 840,
+        "wires": [
+            [
+                "aa75f9c4bebbd149"
+            ]
+        ]
+    },
+    {
+        "id": "10c4ba900bc0cd0c",
+        "type": "openweathermap",
+        "z": "b311eed884235ddf",
+        "name": "Carrion",
+        "wtype": "forecast",
+        "lon": "",
+        "lat": "",
+        "city": "Carrion de los Cespedes",
+        "country": "ES",
+        "language": "es",
+        "x": 340,
+        "y": 900,
+        "wires": [
+            [
+                "034459b825ad8659"
+            ]
+        ]
+    },
+    {
+        "id": "034459b825ad8659",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Filter 20h forecast",
+        "func": "// Preparamos las fechas. Como el API nos da 5 días y solo \n//queremos ver el siguiente, tenemos que construir las fechas\n// para limitar el array\nvar dt_Current = new Date();\nvar int_GTM= 2;\n\nvar int_year = dt_Current.getFullYear();\nvar int_month=dt_Current.getMonth()+1;\nvar int_day=dt_Current.getDate();\n\nvar int_Start=21;\nvar int_End=17;\n\nvar str_Start = (int_Start - int_GTM).toString();\nvar str_End = (int_End - int_GTM).toString();\n\nvar str_day=\"0\";\nvar str_month=\"0\";\n\nif (int_day <10) {\n    str_day = \"0\" + int_day.toString();\n} else {\n    str_day = int_day.toString();\n}\n\nif (int_month < 10) {\n    str_month = \"0\" + int_month.toString();\n} else {\n    str_month = int_month.toString();\n}\n\nvar str_Start = str_month.toString() + \"/\" + str_day.toString() + \"/\" + int_year.toString() + \" \" + str_Start +\":00:00\"\n\nif (int_day+1 < 10) {\n    var str_Eday = \"0\" + (int_day+1).toString();\n} else {\n    var str_Eday = (int_day + 1).toString();\n}\n\nvar str_End = str_month.toString() + \"/\" + str_Eday.toString() + \"/\" + int_year.toString() + \" \" + str_End + \":00:00\"\n\nvar dt_Start = new Date(str_Start)\nvar dt_End = new Date(str_End)\n\n//Ya tenemos las fechas\n//Ahora buscamos un bucle\n\nvar arr_Raw=msg.payload;\nvar arr_Result=[];\nvar int_temp=0;\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    var dt_Temp = new Date(arr_Raw[i].dt_txt);\n    if (dt_Start <= dt_Temp && dt_Temp <= dt_End){\n        int_temp = 1;\n        arr_Result.push(arr_Raw[i]);\n        \n    }\n}\nmsg.payload = arr_Result;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 900,
+        "wires": [
+            [
+                "f9ab2534bf5f6286"
+            ]
+        ]
+    },
+    {
+        "id": "f9ab2534bf5f6286",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Alarm=false;\nvar str_temp=\"Hola\";\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    str_temp=arr_Raw[i].weather[0].main;\n    if (str_temp ===\"Fog\"){\n        bol_Alarm=true;\n    }\n}\n\nmsg.payload = bol_Alarm;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 770,
+        "y": 900,
+        "wires": [
+            [
+                "ea7e69ba791d269b"
+            ]
+        ]
+    },
+    {
+        "id": "ea7e69ba791d269b",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 930,
+        "y": 900,
+        "wires": [
+            [
+                "aa75f9c4bebbd149"
+            ]
+        ]
+    },
+    {
+        "id": "bbe3a6fa400b06d2",
+        "type": "openweathermap",
+        "z": "b311eed884235ddf",
+        "name": "Benacazon",
+        "wtype": "forecast",
+        "lon": "",
+        "lat": "",
+        "city": "Benacazon",
+        "country": "ES",
+        "language": "es",
+        "x": 350,
+        "y": 960,
+        "wires": [
+            [
+                "4bbd9933c3adca24"
+            ]
+        ]
+    },
+    {
+        "id": "4bbd9933c3adca24",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Filter 20h forecast",
+        "func": "// Preparamos las fechas. Como el API nos da 5 días y solo \n//queremos ver el siguiente, tenemos que construir las fechas\n// para limitar el array\nvar dt_Current = new Date();\nvar int_GTM= 2;\n\nvar int_year = dt_Current.getFullYear();\nvar int_month=dt_Current.getMonth()+1;\nvar int_day=dt_Current.getDate();\n\nvar int_Start=21;\nvar int_End=17;\n\nvar str_Start = (int_Start - int_GTM).toString();\nvar str_End = (int_End - int_GTM).toString();\n\nvar str_day=\"0\";\nvar str_month=\"0\";\n\nif (int_day <10) {\n    str_day = \"0\" + int_day.toString();\n} else {\n    str_day = int_day.toString();\n}\n\nif (int_month < 10) {\n    str_month = \"0\" + int_month.toString();\n} else {\n    str_month = int_month.toString();\n}\n\nvar str_Start = str_month.toString() + \"/\" + str_day.toString() + \"/\" + int_year.toString() + \" \" + str_Start +\":00:00\"\n\nif (int_day+1 < 10) {\n    var str_Eday = \"0\" + (int_day+1).toString();\n} else {\n    var str_Eday = (int_day + 1).toString();\n}\n\nvar str_End = str_month.toString() + \"/\" + str_Eday.toString() + \"/\" + int_year.toString() + \" \" + str_End + \":00:00\"\n\nvar dt_Start = new Date(str_Start)\nvar dt_End = new Date(str_End)\n\n//Ya tenemos las fechas\n//Ahora buscamos un bucle\n\nvar arr_Raw=msg.payload;\nvar arr_Result=[];\nvar int_temp=0;\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    var dt_Temp = new Date(arr_Raw[i].dt_txt);\n    if (dt_Start <= dt_Temp && dt_Temp <= dt_End){\n        int_temp = 1;\n        arr_Result.push(arr_Raw[i]);\n        \n    }\n}\nmsg.payload = arr_Result;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 960,
+        "wires": [
+            [
+                "16d3b54e1e229e84"
+            ]
+        ]
+    },
+    {
+        "id": "16d3b54e1e229e84",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog",
+        "func": "//Ahora comprobamos si llueve\n\nvar arr_Raw=msg.payload;\nvar bol_Alarm=false;\nvar str_temp=\"Hola\";\n\nvar lon_Length = arr_Raw.length;\nfor (var i = 0; i < lon_Length; i++) {\n    str_temp=arr_Raw[i].weather[0].main;\n    if (str_temp ===\"Fog\"){\n        bol_Alarm=true;\n    }\n}\n\nmsg.payload = bol_Alarm;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 770,
+        "y": 960,
+        "wires": [
+            [
+                "938a9042942b466b"
+            ]
+        ]
+    },
+    {
+        "id": "938a9042942b466b",
+        "type": "switch",
+        "z": "b311eed884235ddf",
+        "name": "Check Fog?",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "true"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 930,
+        "y": 960,
+        "wires": [
+            [
+                "aa75f9c4bebbd149"
+            ]
+        ]
+    },
+    {
+        "id": "ac84eee6a1a784af",
+        "type": "join",
+        "z": "b311eed884235ddf",
+        "name": "",
+        "mode": "custom",
+        "build": "string",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": false,
+        "timeout": "3",
+        "count": "",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1590,
+        "y": 400,
+        "wires": [
+            [
+                "d2186a7ddaaf4019",
+                "b1810c7fac89d11d"
+            ]
+        ]
+    },
+    {
+        "id": "3a4239dfdd6f8a4d",
+        "type": "debug",
+        "z": "b311eed884235ddf",
+        "name": "check wind",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1230,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "ca65a8ab66919b92",
+        "type": "debug",
+        "z": "b311eed884235ddf",
+        "name": "check rain",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1130,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "9cfdb487cb7f645a",
+        "type": "debug",
+        "z": "b311eed884235ddf",
+        "name": "check drizzle",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1170,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "182ba4e20b3e0dee",
+        "type": "debug",
+        "z": "b311eed884235ddf",
+        "name": "check snow",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1170,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "481f6338a17c4313",
+        "type": "debug",
+        "z": "b311eed884235ddf",
+        "name": "check storm",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1230,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "d2186a7ddaaf4019",
+        "type": "debug",
+        "z": "b311eed884235ddf",
+        "name": "Output",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1750,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "d21ab712443d88ed",
+        "type": "debug",
+        "z": "b311eed884235ddf",
+        "name": "debug 1",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 580,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "b1810c7fac89d11d",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "Build msg",
+        "func": "var str_msg = \"PARTE METEO\\n\";\nstr_msg = str_msg + msg.payload;\nmsg.payload = str_msg;\n\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1800,
+        "y": 400,
+        "wires": [
+            [
+                "71a39632a59d0b1a",
+                "cb0b9c47837cccd0"
+            ]
+        ]
+    },
+    {
+        "id": "71a39632a59d0b1a",
+        "type": "debug",
+        "z": "b311eed884235ddf",
+        "name": "debug 60114",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1990,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "cb0b9c47837cccd0",
+        "type": "function",
+        "z": "b311eed884235ddf",
+        "name": "telegram msg",
+        "func": "var str_receive = msg.payload;\nmsg.payload = {};\nmsg.payload.chatId = YOUR_TELEGRAM_CHAT_ID;\nmsg.payload.type = \"message\";\nmsg.payload.content = str_receive;\n\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2000,
+        "y": 400,
+        "wires": [
+            [
+                "cf86e2ed7c49da64",
+                "08d265b7d1d05c10"
+            ]
+        ]
+    },
+    {
+        "id": "cf86e2ed7c49da64",
+        "type": "telegram sender",
+        "z": "b311eed884235ddf",
+        "name": "GS_Home",
+        "bot": "732958699d1e4b77",
+        "haserroroutput": false,
+        "outputs": 1,
+        "x": 2190,
+        "y": 400,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "08d265b7d1d05c10",
+        "type": "api-call-service",
+        "z": "b311eed884235ddf",
+        "name": "",
+        "server": "71828b8a6f717e0a",
+        "version": 7,
+        "debugenabled": false,
+        "action": "turn_on",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "Riesgo_Meteo"
+        ],
+        "labelId": [],
+        "data": "",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "",
+        "service": "",
+        "x": 2200,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "732958699d1e4b77",
+        "type": "telegram bot",
+        "botname": "YOUR_BOT_NAME",
+        "usernames": "",
+        "chatids": "",
+        "baseapiurl": "",
+        "updatemode": "polling",
+        "pollinterval": "300",
+        "usesocks": false,
+        "sockshost": "",
+        "socksport": "6667",
+        "socksusername": "anonymous",
+        "sockspassword": "",
+        "bothost": "",
+        "botpath": "",
+        "localbotport": "8443",
+        "publicbotport": "8443",
+        "privatekey": "",
+        "certificate": "",
+        "useselfsignedcertificate": false,
+        "sslterminated": false,
+        "verboselogging": false
+    },
+    {
+        "id": "71828b8a6f717e0a",
+        "type": "server",
+        "name": "Home Assistant",
+        "version": 6,
+        "addon": false,
+        "rejectUnauthorizedCerts": true,
+        "ha_boolean": [
+            "y",
+            "yes",
+            "true",
+            "on",
+            "home",
+            "open"
+        ],
+        "connectionDelay": false,
+        "cacheJson": true,
+        "heartbeat": false,
+        "heartbeatInterval": "30",
+        "areaSelector": "friendlyName",
+        "deviceSelector": "friendlyName",
+        "entitySelector": "friendlyName",
+        "statusSeparator": ": ",
+        "statusYear": "hidden",
+        "statusMonth": "short",
+        "statusDay": "numeric",
+        "statusHourCycle": "default",
+        "statusTimeFormat": "h:m",
+        "enableGlobalContextStore": false
+    },
+    {
+        "id": "c3592a1899f6b091",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-openweathermap": "0.5.1",
+            "node-red-contrib-telegrambot": "15.0.1",
+            "node-red-contrib-home-assistant-websocket": "0.80.3"
+        }
+    }
+]
